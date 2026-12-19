@@ -513,6 +513,10 @@
   .live-badge.idle{ background:var(--chip); color:var(--soft); }
   .live-badge.idle i{ background:var(--soft); }
   .hero-card.idle .hero-sub{ color:var(--soft); opacity:1; }
+  .list-head{ font-size:12px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:var(--soft); margin:0 0 10px 2px; }
+  .collapse-head{ margin-top:18px; display:flex; align-items:center; justify-content:space-between; padding:13px 16px; border-radius:16px; background:var(--chip); color:var(--soft); font-size:13px; font-weight:800; letter-spacing:.4px; text-transform:uppercase; cursor:pointer; }
+  .collapse-head i{ font-style:normal; font-size:14px; }
+  .tourn-card.excluded{ opacity:.6; background:var(--card2); box-shadow:none; }
 </style>
 </head>
 <body>
@@ -2241,24 +2245,33 @@
     const gtab = state.groupTab || "rank";
 
     const gTournaments = state.currentGroupTournaments || [];
-    const tournCards = gTournaments.length ? `<div class="stack">${gTournaments.map(t=>{
+    const tournCard = (t)=>{
       const countLabel = (t.type==="liga" && t.ligaMode==="individual") ? `${t.players.length} Spieler:innen` : `${t.teams.length} Teams`;
       const typeLabel = t.type==="ko" ? "K.-o.-System" : (t.ligaMode==="individual" ? "Liga · ohne feste Teams" : "Liga");
       const ph = tournamentPhase(t);
       const statusLabel = ph==="done" ? "Beendet" : (ph==="live" ? "Läuft" : "Wird gebildet");
       const winner = t.finished ? tournamentWinnerName(t) : null;
+      const excluded = t.countsForRanking===false;
       return `
-      <div class="tourn-card" data-action="${t.archive?'openArchive':'openDetail'}" data-code="${esc(t.code)}">
+      <div class="tourn-card${excluded ? ' excluded' : ''}" data-action="${t.archive?'openArchive':'openDetail'}" data-code="${esc(t.code)}">
         <div class="name">${esc(t.name)}</div>
         <div class="meta">
           <span class="pill">${esc(t.archive ? "Archiv" + (t.date ? " · " + fmtDate(t.date) : "") : typeLabel)}</span>
-          ${t.countsForRanking===false ? `<span class="pill muted">nicht in Wertung</span>` : ""}
+          ${excluded ? `<span class="pill muted">nicht in Wertung</span>` : ""}
           <span class="pill muted">${esc(countLabel)}</span>
           ${t.archive ? "" : `<span class="pill muted">${esc(statusLabel)}</span>`}
           ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
         </div>
       </div>`;
-    }).join("")}</div>` : `<div class="empty">Noch keine Turniere in dieser Gruppe.</div>`;
+    };
+    const countedT = gTournaments.filter(t=>t.countsForRanking!==false);
+    const excludedT = gTournaments.filter(t=>t.countsForRanking===false);
+    const openEx = !!state.showExcluded;
+    const tournCards = gTournaments.length ? `
+      ${countedT.length ? `<div class="list-head">Gewertet · ${countedT.length}</div><div class="stack">${countedT.map(tournCard).join("")}</div>` : `<div class="empty">Kein Turnier zählt zur Wertung.</div>`}
+      ${excludedT.length ? `
+        <div class="collapse-head" data-action="toggleExcluded"><span>Nicht gewertet · ${excludedT.length}</span><i>${openEx ? "▴" : "▾"}</i></div>
+        ${openEx ? `<div class="stack" style="margin-top:10px;">${excludedT.map(tournCard).join("")}</div>` : ""}` : ""}` : `<div class="empty">Noch keine Turniere in dieser Gruppe.</div>`;
 
     const sortedMembers = g.members.slice().sort((x,y)=>String(x.name).localeCompare(String(y.name),"de"));
     const memberRows = sortedMembers.map(m=>{
@@ -2707,6 +2720,7 @@
     if(state.modal==="archiveImport") return modalArchiveImport();
     if(state.modal==="claimPick") return modalClaimPick();
     if(state.modal==="archive") return modalArchive();
+    if(state.modal==="archiveEdit") return modalArchiveEdit();
     if(state.modal==="editTeamName") return modalEditTeamName();
     return "";
   }
@@ -2816,6 +2830,31 @@
       </div>
     </div>`;
   }
+  function modalArchiveEdit(){
+    const d = state.modalData || {};
+    const f = d.form || {};
+    return `
+    <div class="modal-overlay" data-action="closeModalBg">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <h2>Archiv-Turnier bearbeiten</h2>
+        <div class="modal-sub">Namen mit Komma trennen. Unbekannte Namen werden als „Mitglied ohne App“ angelegt. Die Gruppentabelle wird danach neu berechnet.</div>
+        <div class="stack" style="gap:10px;">
+          <div class="field"><label>Name</label><input class="input" id="aeName" value="${esc(f.name||"")}" maxlength="60"></div>
+          <div class="field"><label>Datum</label><input class="input" id="aeDate" type="date" value="${esc(f.date||"")}"></div>
+          <div class="field"><label>🥇 Platz 1</label><input class="input" id="ae1" value="${esc(f.p1||"")}" placeholder="z. B. Anna, Ben"></div>
+          <div class="field"><label>🥈 Platz 2</label><input class="input" id="ae2" value="${esc(f.p2||"")}"></div>
+          <div class="field"><label>🥉 Platz 3</label><input class="input" id="ae3" value="${esc(f.p3||"")}"></div>
+          <div class="field"><label>Weitere Teilnehmer</label><input class="input" id="aeExtra" value="${esc(f.extra||"")}" placeholder="alle, die nicht auf dem Podium waren"></div>
+        </div>
+        ${d.error ? `<div class="banner-error" style="margin-top:10px; white-space:pre-line;">${esc(d.error)}</div>` : ""}
+        <div class="stack" style="margin-top:16px;">
+          <button class="btn btn-primary" data-action="saveArchiveEdit">Speichern</button>
+          <button class="btn btn-ghost" data-action="openArchive" data-code="${esc(d.code)}">Abbrechen</button>
+        </div>
+      </div>
+    </div>`;
+  }
   function modalArchive(){
     const t = (state.currentGroupTournaments||[]).find(x=>x.code===state.modalData.code);
     if(!t) return "";
@@ -2835,7 +2874,8 @@
           <div class="team-row"><div class="team-avatar">🥉</div><div class="t-info"><div class="t-name">${esc(nm(pod.third))}</div></div></div>
         </div>
         <div style="margin-top:12px; font-size:12.5px; color:var(--text-soft); line-height:1.5;">Alle Teilnehmer: ${esc(t.players.map(x=>x.name).join(", "))}</div>
-        ${admin ? `<button class="btn btn-ghost" style="margin-top:16px;" data-action="toggleRanking" data-code="${esc(t.code)}">${t.countsForRanking!==false ? "🏅 Zählt zur Wertung – ausklammern" : "🚫 Zählt nicht – in Wertung aufnehmen"}</button>` : ""}
+        ${admin ? `<button class="btn btn-secondary" style="margin-top:16px;" data-action="openArchiveEdit" data-code="${esc(t.code)}">✏️ Bearbeiten</button>` : ""}
+        ${admin ? `<button class="btn btn-ghost" style="margin-top:10px;" data-action="toggleRanking" data-code="${esc(t.code)}">${t.countsForRanking!==false ? "🏅 Zählt zur Wertung – ausklammern" : "🚫 Zählt nicht – in Wertung aufnehmen"}</button>` : ""}
         ${admin ? (state.modalData.confirmDel
           ? `<button class="btn btn-danger" style="margin-top:16px;" data-action="confirmDeleteArchive">Wirklich löschen (Statistik wird zurückgerechnet)</button>`
           : `<button class="btn btn-secondary" style="margin-top:16px;" data-action="deleteArchive">Archiv-Turnier löschen</button>`) : ""}
@@ -3550,12 +3590,16 @@
       if(!g || !(isGroupAdmin(g) || t.organizerId===state.identity.id)) return;
       const nowCounts = t.countsForRanking===false;   // neuer Wert
       t.countsForRanking = nowCounts;
-      if(t.finished && t.pointsAwarded){
-        if(nowCounts) creditGroupPoints(g, t); else uncreditGroupPoints(g, t);
+      if(t.archive){ await sSet("tournament:"+code, t, true); } else { await saveTournament(t); }
+      if(t.finished){
+        // Gruppentabelle komplett aus allen vorhandenen Turnieren neu aufbauen: ausgeklammerte Turniere
+        // fließen dann garantiert nirgends ein (Medaillen, Punkte, Spielsiege, Spielpunkte).
+        const all = await Promise.all((g.tournamentCodes||[]).map(c=> c===code ? Promise.resolve(t) : loadTournament(c)));
+        recomputeGroupStats(g, all.filter(Boolean));
         await saveGroup(g);
         if(state.currentGroup && state.currentGroup.code===g.code) state.currentGroup = g;
+        state.myGroups = (state.myGroups||[]).map(x=> x.code===g.code ? g : x);
       }
-      if(t.archive){ await sSet("tournament:"+code, t, true); } else { await saveTournament(t); }
       if(state.current && state.current.code===code) state.current.countsForRanking = nowCounts;
       if(state.currentGroup && state.view==="groupDetail"){ await refreshGroupTournaments(state.currentGroup); }
       return render();
@@ -3583,6 +3627,59 @@
       state.currentGroup = g;
       await refreshGroupTournaments(g);
       state.modal = null; state.modalData = {};
+      return render();
+    }
+    if(action==="openArchiveEdit"){
+      const t = (state.currentGroupTournaments||[]).find(x=>x.code===el.dataset.code);
+      if(!t || !isGroupAdmin(state.currentGroup)) return;
+      const pod = t.podium || {};
+      const nm = (ids)=> (ids||[]).map(id=>playerName(t,id)).join(", ");
+      const inPod = new Set([].concat(pod.first||[], pod.second||[], pod.third||[]));
+      state.modal = "archiveEdit";
+      state.modalData = { code: t.code, form: {
+        name: t.name, date: t.date || "", p1: nm(pod.first), p2: nm(pod.second), p3: nm(pod.third),
+        extra: (t.players||[]).filter(x=>!inPod.has(x.id)).map(x=>x.name).join(", ")
+      }};
+      return render();
+    }
+    if(action==="saveArchiveEdit"){
+      const g0 = state.currentGroup;
+      if(!isGroupAdmin(g0)) return;
+      const code = state.modalData.code;
+      const v = (id)=> (document.getElementById(id)||{}).value || "";
+      const form = { name: v("aeName").trim(), date: v("aeDate"), p1: v("ae1"), p2: v("ae2"), p3: v("ae3"), extra: v("aeExtra") };
+      const pods = [splitNames(form.p1), splitNames(form.p2), splitNames(form.p3)];
+      if(!form.name || !pods[0].length){
+        state.modalData = { code, form, error: !form.name ? "Bitte einen Namen eingeben." : "Platz 1 fehlt." };
+        return render();
+      }
+      const t = await loadTournament(code);
+      if(!t || !t.archive) return;
+      const g = (await loadGroup(g0.code)) || g0;
+      const createdNames = [];
+      const idFor = (n)=>{
+        let m = g.members.find(x=>x.name.trim().toLowerCase()===n.toLowerCase());
+        if(!m){ m = { userId: uid("g"), name: n, promoted:false, placeholder:true }; g.members.push(m); createdNames.push(n); }
+        return m.userId;
+      };
+      const podium = { first: pods[0].map(idFor), second: pods[1].map(idFor), third: pods[2].map(idFor) };
+      const all = [];
+      [].concat(pods[0], pods[1], pods[2], splitNames(form.extra)).forEach(n=>{
+        const id = idFor(n); if(!all.includes(id)) all.push(id);
+      });
+      t.name = form.name;
+      t.date = form.date || null;
+      t.players = all.map(id=>({ id, name: g.members.find(m=>m.userId===id).name }));
+      t.podium = podium;
+      t.updatedAt = form.date ? new Date(form.date+"T12:00:00").getTime() : (t.updatedAt || Date.now());
+      await sSet("tournament:"+code, t, true);
+      const tournaments = await Promise.all((g.tournamentCodes||[]).map(c=> c===code ? Promise.resolve(t) : loadTournament(c)));
+      recomputeGroupStats(g, tournaments.filter(Boolean));
+      await saveGroup(g);
+      state.currentGroup = g;
+      state.myGroups = (state.myGroups||[]).map(x=> x.code===g.code ? g : x);
+      await refreshGroupTournaments(g);
+      state.modal = "archive"; state.modalData = { code };
       return render();
     }
     if(action==="applyArchiveImport"){
@@ -3958,6 +4055,7 @@
       return render();
     }
 
+    if(action==="toggleExcluded"){ state.showExcluded = !state.showExcluded; return render(); }
     if(action==="navTab"){ state.homeTab = el.dataset.tab; if(state.view!=="home") return goHome(); return render(); }
     if(action==="switchGroupTab"){ state.groupTab = el.dataset.tab; return render(); }
     if(action==="openGroupMenu"){ state.modal="groupMenu"; state.modalData={}; return render(); }
