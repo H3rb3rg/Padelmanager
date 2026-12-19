@@ -16,9 +16,12 @@
 <meta name="apple-mobile-web-app-title" content="Padel">
 <meta name="mobile-web-app-capable" content="yes">
 
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Schriften laden im Hintergrund (display=swap): Text erscheint sofort, die Schrift kommt nach. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"></noscript>
 
 <!-- Cloud sync (optional): only activates once firebase-config.js has real keys.
      Without it, the app still works but tournament data stays on-device only. -->
@@ -503,6 +506,8 @@
     .split-grid>div+div{ margin-top:0; }
     .bottom-nav{ border-radius:0 0 20px 20px; }
   }
+
+  .update-toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:92px; z-index:80; background:var(--tx); color:var(--bg); padding:12px 18px; border-radius:99px; font-size:13px; font-weight:750; box-shadow:var(--shadow); cursor:pointer; max-width:92vw; text-align:center; }
 </style>
 </head>
 <body>
@@ -1186,13 +1191,15 @@
 
   async function refreshMyTournamentsList(){
     const codes = await getMyCodes();
-    const results = [];
-    for(const code of codes){
-      const t = await loadTournament(code);
-      if(t) results.push(t);
-    }
+    const loaded = await Promise.all(codes.map(code=>loadTournament(code)));
+    const results = loaded.filter(Boolean);
     results.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
     state.myTournaments = results;
+  }
+  // Beide Startlisten gleichzeitig laden und für den nächsten Start zwischenspeichern.
+  async function refreshHomeLists(){
+    await Promise.all([refreshMyTournamentsList(), refreshMyGroupsList()]);
+    try{ await sSet("home-cache", { t: state.myTournaments, g: state.myGroups, ts: Date.now() }, false); }catch(e){}
   }
 
   // ---------- Gruppen: Persistenz ----------
@@ -1232,11 +1239,8 @@
   }
   async function refreshMyGroupsList(){
     const codes = await getMyGroupCodes();
-    const results = [];
-    for(const code of codes){
-      const g = await loadGroup(code);
-      if(g) results.push(g);
-    }
+    const loaded = await Promise.all(codes.map(code=>loadGroup(code)));
+    const results = loaded.filter(Boolean);
     results.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
     state.myGroups = results;
   }
@@ -1445,10 +1449,10 @@
     state.view = "home"; state.modal=null; state.current=null; state.currentCode=null;
     state.currentGroup=null; state.currentGroupCode=null;
     sSet("last-view", null, false);
+    render(); // sofort mit den bekannten Listen anzeigen ...
     await syncUserData();
-    await refreshMyTournamentsList();
-    await refreshMyGroupsList();
-    render();
+    await refreshHomeLists();
+    if(state.view==="home" && !state.modal) render(); // ... und danach aktualisieren
   }
 
   // Erhöhen, wann immer sich die Punkte-/Sieg-Formel ändert — sorgt dafür, dass
@@ -1478,11 +1482,12 @@
     const results = [];
     let staleFound = false;
     const validCodes = [];
-    for(const code of (g.tournamentCodes||[])){
-      const t = await loadTournament(code);
-      if(t){ results.push(t); validCodes.push(code); }
+    const gCodes = g.tournamentCodes||[];
+    const gLoaded = await Promise.all(gCodes.map(code=>loadTournament(code)));
+    gLoaded.forEach((t,i)=>{
+      if(t){ results.push(t); validCodes.push(gCodes[i]); }
       else { staleFound = true; }
-    }
+    });
     results.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
     state.currentGroupTournaments = results;
     let needsSave = false;
@@ -1502,6 +1507,12 @@
   }
 
   async function openGroupDetail(code){
+    const cachedG = (state.myGroups||[]).find(x=>x.code===code);
+    if(cachedG){ // sofort mit dem bekannten Stand anzeigen, danach aktualisieren
+      state.currentGroup = cachedG; state.currentGroupCode = code; state.view = "groupDetail"; state.modal = null;
+      state.currentGroupTournaments = (state.myTournaments||[]).filter(x=>x.groupCode===code);
+      render();
+    }
     const g = await loadGroup(code);
     if(!g){ return goHome(); }
     state.currentGroup = g; state.currentGroupCode = code; state.view = "groupDetail"; state.modal = null;
@@ -1532,6 +1543,13 @@
   }
 
   async function openDetail(code){
+    const cachedT = (state.currentGroupTournaments||[]).find(x=>x.code===code && !x.archive) || (state.myTournaments||[]).find(x=>x.code===code);
+    if(cachedT){ // sofort mit dem bekannten Stand anzeigen, danach aktualisieren
+      const gg = (state.myGroups||[]).find(x=>x.code===cachedT.groupCode);
+      state.detailGroupAdmin = !!(gg && isGroupAdmin(gg));
+      state.current = normalizeTournament(cachedT); state.currentCode = code; state.view = "detail"; state.tab = "table"; state.modal = null;
+      render();
+    }
     let t = await loadTournament(code);
     if(!t){ return goHome(); }
     t = await syncGroupRosterIfNeeded(t);
@@ -3305,17 +3323,32 @@
       el.addEventListener("click", (e)=> handleAction(el.dataset.action, el, e));
     });
     const qrbox = document.getElementById("qrbox");
-    if(qrbox && window.QRCode){
-      qrbox.innerHTML = "";
-      try{
-        if(state.modal==="groupInvite" && state.currentGroup){
-          new QRCode(qrbox, { text: groupJoinUrl(state.currentGroup.code), width:180, height:180, colorDark:"#0A211D", colorLight:"#ffffff" });
-        } else if(state.current){
-          new QRCode(qrbox, { text: joinUrl(state.current.code), width:180, height:180, colorDark:"#0A211D", colorLight:"#ffffff" });
-        }
-      }catch(e){ qrbox.innerHTML = '<div style="color:#333;padding:20px;">QR nicht verfügbar</div>'; }
+    if(qrbox){
+      loadQR().then(()=>{
+        if(!window.QRCode || !document.body.contains(qrbox)) return;
+        qrbox.innerHTML = "";
+        try{
+          if(state.modal==="groupInvite" && state.currentGroup){
+            new QRCode(qrbox, { text: groupJoinUrl(state.currentGroup.code), width:180, height:180, colorDark:"#0A211D", colorLight:"#ffffff" });
+          } else if(state.current){
+            new QRCode(qrbox, { text: joinUrl(state.current.code), width:180, height:180, colorDark:"#0A211D", colorLight:"#ffffff" });
+          }
+        }catch(e){ qrbox.innerHTML = '<div style="color:#333;padding:20px;">QR nicht verfügbar</div>'; }
+      });
     }
   }
+  // QR-Bibliothek erst bei Bedarf laden (spart beim Start eine blockierende Anfrage).
+  let qrPromise = null;
+  function loadQR(){
+    if(window.QRCode) return Promise.resolve();
+    if(!qrPromise) qrPromise = new Promise(res=>{
+      const sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+      sc.onload = res; sc.onerror = res; document.head.appendChild(sc);
+    });
+    return qrPromise;
+  }
+  setTimeout(loadQR, 5000); // im Leerlauf vorladen, damit der Service Worker sie zwischenspeichert
 
   async function handleAction(action, el){
     if(action==="noop") return;
@@ -4209,17 +4242,28 @@
     const lastView = readLastView();
     state.identity = await loadIdentity();
     if(!state.identity){ state.view = "onboarding"; return render(); }
-    await syncUserData();
-    await refreshMyTournamentsList();
-    await refreshMyGroupsList();
+    // Schneller Start: zuletzt bekannte Listen sofort anzeigen, Aktualisierung läuft im Hintergrund.
+    const hasPending = !!(state.pendingJoinCode || state.pendingGroupJoinCode);
+    const cache = await sGet("home-cache", false);
+    const haveCache = !!(cache && Array.isArray(cache.t) && Array.isArray(cache.g));
+    if(haveCache){ state.myTournaments = cache.t; state.myGroups = cache.g; }
+    const syncP = (async()=>{ await syncUserData(); await refreshHomeLists(); })();
     // Nach einem Neuladen/Aktualisieren dort weitermachen, wo man war (max. 12 Stunden alt).
-    const lv = (state.pendingJoinCode || state.pendingGroupJoinCode) ? null : await sGet("last-view", false);
+    const lv = hasPending ? null : await sGet("last-view", false);
     if(lv && lv.code && (Date.now() - (lv.ts||0)) < 12*3600*1000){
       state.view = "home";
+      syncP.then(()=>{ if(state.view==="home" && !state.modal) render(); });
       return lv.type==="group" ? openGroupDetail(lv.code) : openDetail(lv.code);
     }
     state.view = "home";
-    render();
+    if(haveCache && !hasPending){
+      render();
+      await syncP;
+      if(state.view==="home" && !state.modal) render();
+    } else {
+      await syncP;
+      render();
+    }
     if(state.pendingJoinCode) await tryAutoJoinFromUrl();
     else if(state.pendingGroupJoinCode) await tryAutoJoinGroupFromUrl();
     else if(lastView && lastView.code){
@@ -4233,6 +4277,14 @@
   boot();
 
   if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("message", (e)=>{
+      if(!e.data || e.data.type!=="update" || document.getElementById("updToast")) return;
+      const d = document.createElement("div");
+      d.id = "updToast"; d.className = "update-toast";
+      d.textContent = "🔄 Neue Version verfügbar – tippen zum Aktualisieren";
+      d.onclick = ()=> location.reload();
+      document.body.appendChild(d);
+    });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("sw.js").catch(err => console.warn("SW registration failed", err));
     });
