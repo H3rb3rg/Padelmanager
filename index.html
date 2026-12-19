@@ -508,6 +508,11 @@
   }
 
   .update-toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:92px; z-index:80; background:var(--tx); color:var(--bg); padding:12px 18px; border-radius:99px; font-size:13px; font-weight:750; box-shadow:var(--shadow); cursor:pointer; max-width:92vw; text-align:center; }
+  .hero-card.idle{ background:var(--card); color:var(--tx); border:1px solid var(--ln); box-shadow:var(--shadow); }
+  .hero-card.idle::after{ display:none; }
+  .live-badge.idle{ background:var(--chip); color:var(--soft); }
+  .live-badge.idle i{ background:var(--soft); }
+  .hero-card.idle .hero-sub{ color:var(--soft); opacity:1; }
 </style>
 </head>
 <body>
@@ -1770,7 +1775,8 @@
     const countLabel = (t.type==="liga" && t.ligaMode==="individual") ? `${t.players.length} Spieler:innen` : `${t.teams.length} Teams`;
     const typeLabel = t.type==="ko" ? "K.-o.-System" : (t.ligaMode==="individual" ? "Liga · ohne feste Teams" : "Liga");
     const winner = t.finished ? tournamentWinnerName(t) : null;
-    const status = t.finished ? "Beendet" : (t.started ? "Läuft" : "Wird gebildet");
+    const ph = tournamentPhase(t);
+    const status = ph==="done" ? "Beendet" : (ph==="live" ? "Läuft" : "Wird gebildet");
     return `
     <div class="tourn-card" data-action="openDetail" data-code="${esc(t.code)}">
       <div class="name">${esc(t.name)}</div>
@@ -1795,9 +1801,33 @@
       </div>
     </div>`;
   }
+  // "forming" = wird gebildet, "live" = läuft gerade, "done" = beendet (ausdrücklich, alle Spiele
+  // gespielt, Sieger steht fest oder seit über 36 Stunden unberührt).
+  function tournamentPhase(t){
+    if(t.archive) return "done";
+    if(!t.started) return "forming";
+    if(t.finished) return "done";
+    if(t.type==="ko" && t.champion) return "done";
+    if(!(t.type==="ko")){
+      const indiv = t.type==="liga" && t.ligaMode==="individual";
+      const ms = indiv ? (t.ligaRounds||[]).reduce((a,rd)=>a.concat(rd.matches),[]) : (t.matches||[]);
+      const playable = ms.filter(m=>!m.bye && (m.pairA || (m.teamAId!=null && m.teamBId!=null)));
+      // Hinrunde komplett gespielt, Rückrunde noch möglich: gilt weiter als laufend (bis zur 36-Stunden-Grenze unten).
+      const rueckPossible = t.type==="liga" && !t.rueckrunde;
+      if(playable.length && playable.every(m=>evaluateMatch(m, t.setTarget).completed) && !rueckPossible) return "done";
+    }
+    if(t.updatedAt && (Date.now() - t.updatedAt) > 36*3600*1000) return "done";
+    return "live";
+  }
   function liveHeroCard(){
-    const live = (state.myTournaments||[]).filter(t=>t.started && !t.finished && !t.archive);
-    if(!live.length) return "";
+    const live = (state.myTournaments||[]).filter(t=>tournamentPhase(t)==="live");
+    if(!live.length) return `
+    <div class="hero-card idle">
+      <span class="live-badge idle"><i></i>KEIN TURNIER LIVE</span>
+      <div class="hero-title">Momentan läuft kein Turnier</div>
+      <div class="hero-sub">Starte ein neues Turnier oder tritt einem per Code bei.</div>
+      <div class="hero-cta" data-action="goCreate">+ Neues Turnier</div>
+    </div>`;
     const t = live[0];
     const indiv = t.type==="liga" && t.ligaMode==="individual";
     const all = indiv ? (t.ligaRounds||[]).reduce((acc,rd)=>acc.concat(rd.matches.map(m=>({m, round:rd.index}))),[])
@@ -1810,7 +1840,8 @@
       const sc = (open.m.sets && open.m.sets[0]) ? open.m.sets[0] : {a:0,b:0};
       mid = `<div class="hero-vs"><div><b>${sc.a}</b><span>${esc(sideLabel(t,open.m,"A"))}</span></div><div style="text-align:right;"><b>${sc.b}</b><span>${esc(sideLabel(t,open.m,"B"))}</span></div></div>`;
     } else {
-      mid = `<div class="hero-title">${esc(t.name)}</div><div class="hero-sub">${done} von ${playable.length} Spielen beendet</div>`;
+      const allDone = playable.length>0 && done===playable.length;
+      mid = `<div class="hero-title">${esc(t.name)}</div><div class="hero-sub">${allDone ? "Alle Spiele gespielt – Rückrunde starten oder Turnier beenden" : done+" von "+playable.length+" Spielen beendet"}</div>`;
     }
     const roundTxt = open ? "Runde " + (open.round+1) : esc(t.name);
     return `
@@ -2213,7 +2244,8 @@
     const tournCards = gTournaments.length ? `<div class="stack">${gTournaments.map(t=>{
       const countLabel = (t.type==="liga" && t.ligaMode==="individual") ? `${t.players.length} Spieler:innen` : `${t.teams.length} Teams`;
       const typeLabel = t.type==="ko" ? "K.-o.-System" : (t.ligaMode==="individual" ? "Liga · ohne feste Teams" : "Liga");
-      const statusLabel = t.finished ? "Beendet" : (t.started ? "Läuft" : "Wird gebildet");
+      const ph = tournamentPhase(t);
+      const statusLabel = ph==="done" ? "Beendet" : (ph==="live" ? "Läuft" : "Wird gebildet");
       const winner = t.finished ? tournamentWinnerName(t) : null;
       return `
       <div class="tourn-card" data-action="${t.archive?'openArchive':'openDetail'}" data-code="${esc(t.code)}">
