@@ -1008,6 +1008,7 @@
     if(t.groupCode===undefined) t.groupCode = null;
     if(t.finished==null) t.finished = false;
     if(t.pointsAwarded==null) t.pointsAwarded = false;
+    if(t.countsForRanking==null) t.countsForRanking = true; // zählt in der Gruppen-Gesamtwertung
     if(t.started==null) t.started = true; // ältere Turniere liefen schon immer sofort los
     if(!t.groupMemberRoster) t.groupMemberRoster = [];
     return t;
@@ -1095,6 +1096,15 @@
   // da jeder Sieg in der Turniertabelle 2 Punkte gibt) — keine pauschale Punktzahl.
   // Bei Team-Turnieren bekommen beide Teammitglieder die vollen Team-Punkte und, falls das Team
   // das Turnier gewinnt, auch beide den Turniersieg gutgeschrieben.
+  // Zieht die Wertung eines Turniers wieder aus der Gruppen-Tabelle ab (z. B. beim Löschen/Ausklammern).
+  function uncreditGroupPoints(g, t){
+    const tmp = normalizeGroup({});
+    creditGroupPoints(tmp, t);
+    ["pointsTable","tournamentsPlayedTable","tournamentWinsTable"].concat(MATCH_STAT_KEYS).forEach(k=>{
+      g[k] = g[k] || {};
+      Object.keys(tmp[k]||{}).forEach(u=>{ g[k][u] = Math.max(0, (g[k][u]||0) - tmp[k][u]); });
+    });
+  }
   function creditGroupPoints(g, t){
     g.pointsTable = g.pointsTable || {};
     g.tournamentsPlayedTable = g.tournamentsPlayedTable || {};
@@ -1289,7 +1299,7 @@
     g.tournamentsPlayedTable = {};
     g.tournamentWinsTable = {};
     MATCH_STAT_KEYS.forEach(k=>{ g[k] = {}; });
-    tournaments.forEach(t=>{ if(t.finished) creditGroupPoints(g, t); });
+    tournaments.forEach(t=>{ if(t.finished && t.countsForRanking!==false) creditGroupPoints(g, t); });
     g.statsVersion = GROUP_STATS_VERSION;
     g.matchStatsVersion = MATCH_STATS_VERSION;
   }
@@ -1297,7 +1307,7 @@
   // gelöschter Turniere) unangetastet.
   function recomputeGroupMatchStats(g, tournaments){
     MATCH_STAT_KEYS.forEach(k=>{ g[k] = {}; });
-    tournaments.forEach(t=>{ if(t.finished) creditGroupMatchStats(g, t); });
+    tournaments.forEach(t=>{ if(t.finished && t.countsForRanking!==false) creditGroupMatchStats(g, t); });
     g.matchStatsVersion = MATCH_STATS_VERSION;
   }
 
@@ -1647,7 +1657,7 @@
 
   // ---------- Create: step 1 (name + type) ----------
   function ensureDraft(){
-    if(!state.draft) state.draft = { name:"", type:"liga", ligaMode:"teams", rueckrunde:false, rounds:6, setTarget:6, teams:[], players:[] };
+    if(!state.draft) state.draft = { name:"", type:"liga", ligaMode:"teams", rueckrunde:false, rounds:6, setTarget:6, countsForRanking:true, teams:[], players:[] };
     return state.draft;
   }
   function viewCreate(){
@@ -1667,6 +1677,11 @@
           <label>Spiele zum Gewinnen eines Satzes</label>
           <input class="input" type="number" min="3" max="12" id="setTargetInput" value="${d.setTarget}">
         </div>
+        ${d.groupCode ? `
+        <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+          <input type="checkbox" id="countRankInput" ${d.countsForRanking!==false ? "checked" : ""} style="width:20px; height:20px;">
+          <span>Zählt zur Gesamtwertung der Gruppe <span style="color:var(--text-soft); font-size:12px;">(später änderbar)</span></span>
+        </label>` : ""}
         <div class="banner-info">Ein Satz entscheidet jedes Match: bis zu dieser Zahl (2 Spiele Vorsprung), bei Gleichstand Tiebreak bis eins mehr. Standard ist 6.</div>
         <div class="field">
           <label>Turnierart</label>
@@ -1977,6 +1992,7 @@
         <div class="name">${esc(t.name)}</div>
         <div class="meta">
           <span class="pill">${esc(t.archive ? "Archiv" + (t.date ? " · " + fmtDate(t.date) : "") : typeLabel)}</span>
+          ${t.countsForRanking===false ? `<span class="pill muted">nicht in Wertung</span>` : ""}
           <span class="pill muted">${esc(countLabel)}</span>
           ${t.archive ? "" : `<span class="pill muted">${esc(statusLabel)}</span>`}
           ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
@@ -2370,7 +2386,7 @@
       <div class="back-btn"${backAttr}>←</div>
       <div>
         <h1${org ? ' data-action="openEditTournamentName" style="cursor:pointer;"' : ''}>${esc(t.name)}${org ? ' <span style="font-size:13px; color:var(--text-soft); text-decoration:underline; text-underline-offset:2px;">ändern</span>' : ''}</h1>
-        <div class="sub"><span data-action="openMembers" style="cursor:pointer;">${esc(subtitleEntity)} · <span class="live-dot"></span> live</span>${t.finished ? ' · <span style="color:var(--coral);">beendet</span>' : ''}</div>
+        <div class="sub"><span data-action="openMembers" style="cursor:pointer;">${esc(subtitleEntity)} · <span class="live-dot"></span> live</span>${t.finished ? ' · <span style="color:var(--coral);">beendet</span>' : ''}${(t.groupCode && org) ? ` · <span data-action="toggleRanking" data-code="${esc(t.code)}" style="cursor:pointer; text-decoration:underline; text-underline-offset:2px;">${t.countsForRanking!==false ? "🏅 zählt zur Wertung" : "🚫 zählt nicht zur Wertung"}</span>` : ""}</div>
       </div>
       <button class="icon-btn" style="font-size:22px;" data-action="openInvite" title="Einladen">＋👤</button>
     </div>
@@ -2491,6 +2507,7 @@
           <div class="team-row"><div class="team-avatar">🥉</div><div class="t-info"><div class="t-name">${esc(nm(pod.third))}</div></div></div>
         </div>
         <div style="margin-top:12px; font-size:12.5px; color:var(--text-soft); line-height:1.5;">Alle Teilnehmer: ${esc(t.players.map(x=>x.name).join(", "))}</div>
+        ${admin ? `<button class="btn btn-ghost" style="margin-top:16px;" data-action="toggleRanking" data-code="${esc(t.code)}">${t.countsForRanking!==false ? "🏅 Zählt zur Wertung – ausklammern" : "🚫 Zählt nicht – in Wertung aufnehmen"}</button>` : ""}
         ${admin ? (state.modalData.confirmDel
           ? `<button class="btn btn-danger" style="margin-top:16px;" data-action="confirmDeleteArchive">Wirklich löschen (Statistik wird zurückgerechnet)</button>`
           : `<button class="btn btn-secondary" style="margin-top:16px;" data-action="deleteArchive">Archiv-Turnier löschen</button>`) : ""}
@@ -3182,6 +3199,24 @@
       if(mem && mem.userId!==g.leaderId && !mem.placeholder){ mem.promoted = !mem.promoted; await saveGroup(g); state.currentGroup = g; }
       return render();
     }
+    if(action==="toggleRanking"){
+      const code = el.dataset.code;
+      const t = await loadTournament(code);
+      if(!t || !t.groupCode) return;
+      const g = await loadGroup(t.groupCode);
+      if(!g || !(isGroupAdmin(g) || t.organizerId===state.identity.id)) return;
+      const nowCounts = t.countsForRanking===false;   // neuer Wert
+      t.countsForRanking = nowCounts;
+      if(t.finished && t.pointsAwarded){
+        if(nowCounts) creditGroupPoints(g, t); else uncreditGroupPoints(g, t);
+        await saveGroup(g);
+        if(state.currentGroup && state.currentGroup.code===g.code) state.currentGroup = g;
+      }
+      if(t.archive){ await sSet("tournament:"+code, t, true); } else { await saveTournament(t); }
+      if(state.current && state.current.code===code) state.current.countsForRanking = nowCounts;
+      if(state.currentGroup && state.view==="groupDetail"){ await refreshGroupTournaments(state.currentGroup); }
+      return render();
+    }
     if(action==="openArchiveImport"){
       if(!isGroupAdmin(state.currentGroup)) return;
       state.modal = "archiveImport"; state.modalData = {}; return render();
@@ -3197,11 +3232,7 @@
       const t = await loadTournament(code);
       const g = (await loadGroup(g0.code)) || g0;
       if(t && t.archive){
-        const tmp = normalizeGroup({});
-        creditGroupPoints(tmp, t);
-        ["pointsTable","tournamentsPlayedTable","tournamentWinsTable"].concat(MATCH_STAT_KEYS).forEach(k=>{
-          Object.keys(tmp[k]||{}).forEach(u=>{ g[k][u] = Math.max(0, (g[k][u]||0) - tmp[k][u]); });
-        });
+        if(t.countsForRanking!==false) uncreditGroupPoints(g, t);
         await sDelete("tournament:"+code, true);
       }
       g.tournamentCodes = g.tournamentCodes.filter(c=>c!==code);
@@ -3243,7 +3274,7 @@
           code, name: e.name, type:"liga", ligaMode:"individual", archive:true, date: e.date,
           players: all.map(id=>({ id, name: g.members.find(m=>m.userId===id).name })),
           members: [], teams: [], matches: [], ligaRounds: [],
-          started:true, finished:true, pointsAwarded:true, groupCode: g.code, setTarget:6,
+          started:true, finished:true, pointsAwarded:true, countsForRanking:true, groupCode: g.code, setTarget:6,
           organizerId: state.identity.id, podium,
           createdAt: Date.now(), updatedAt: e.date ? new Date(e.date+"T12:00:00").getTime() : Date.now()
         };
@@ -3347,6 +3378,7 @@
       const name = document.getElementById("tournNameInput").value.trim();
       if(!name){ state.createError = "Bitte gib einen Turniernamen ein."; return render(); }
       state.draft.name = name;
+      { const cr = document.getElementById("countRankInput"); if(cr) state.draft.countsForRanking = cr.checked; }
       const targetEl = document.getElementById("setTargetInput");
       if(targetEl){
         const tv = parseInt(targetEl.value,10);
@@ -3417,6 +3449,7 @@
         name: d.name,
         type: d.type,
         setTarget: d.setTarget || 6,
+        countsForRanking: d.countsForRanking !== false,
         organizerId: state.identity.id,
         organizerName: state.identity.name,
         groupCode: d.groupCode || null,
@@ -3723,7 +3756,7 @@
       if(!t.pointsAwarded && t.groupCode){
         const g = await loadGroup(t.groupCode);
         if(g){
-          creditGroupPoints(g, t);
+          if(t.countsForRanking!==false) creditGroupPoints(g, t);
           await saveGroup(g);
           t.pointsAwarded = true;
         }
