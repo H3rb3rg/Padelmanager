@@ -443,6 +443,66 @@
   .court-step-btn{ width:46px; height:46px; border-radius:16px; background:rgba(255,255,255,.22); color:#fff; backdrop-filter:none; }
   .court-step-btn:active{ background:var(--ball); color:#1B2400; }
   .court-tiebreak-badge{ font-family:'Inter',sans-serif; }
+
+  /* ===== Struktur: Navigation, Start, Hero, Kacheln, Podium, Menüs ===== */
+  .with-nav{ padding-bottom:96px; }
+  .bottom-nav{
+    position:sticky; bottom:0; z-index:30; margin-top:auto;
+    display:flex; justify-content:space-around; padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+    background:var(--card); border-top:1px solid var(--ln);
+  }
+  .nav-item{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; font-weight:700; color:var(--soft); cursor:pointer; padding:4px 0; }
+  .nav-item.on{ color:var(--pri); }
+  .home-head{ display:flex; align-items:center; justify-content:space-between; margin:6px 0 18px; }
+  .greet{ font-size:14px; color:var(--soft); font-weight:600; }
+  .big-title{ font-size:34px; font-weight:850; letter-spacing:-1.2px; text-transform:uppercase; line-height:1.05; }
+  .avatar-btn{ width:46px; height:46px; border-radius:50%; background:var(--ball); color:#1B2400; display:flex; align-items:center; justify-content:center; font-weight:850; font-size:18px; cursor:pointer; }
+  .hero-card{
+    border-radius:28px; padding:20px; color:#fff; position:relative; overflow:hidden; margin-bottom:14px;
+    background:radial-gradient(120% 120% at 100% 0%,#0F7B5F,#0A5A46);
+  }
+  @media (prefers-color-scheme:dark){ .hero-card{ background:radial-gradient(120% 120% at 100% 0%,#0F7B5F,#07382C); } }
+  .hero-card::after{ content:""; position:absolute; right:-70px; top:-70px; width:160px; height:160px; border-radius:50%; border:22px solid rgba(221,240,58,.55); pointer-events:none; }
+  .live-badge{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; background:var(--ball); color:#1B2400; padding:5px 11px; border-radius:99px; letter-spacing:.4px; position:relative; z-index:1; max-width:100%; }
+  .live-badge i{ width:7px; height:7px; border-radius:50%; background:#1B2400; flex-shrink:0; }
+  .hero-vs{ display:flex; justify-content:space-between; gap:12px; margin:22px 0 4px; position:relative; z-index:1; }
+  .hero-vs b{ display:block; font-size:46px; font-weight:850; letter-spacing:-2px; line-height:1; }
+  .hero-vs span{ font-size:13px; opacity:.88; font-weight:600; }
+  .hero-title{ font-size:24px; font-weight:850; letter-spacing:-.5px; margin:20px 0 2px; position:relative; z-index:1; }
+  .hero-sub{ font-size:13px; opacity:.85; font-weight:600; position:relative; z-index:1; }
+  .hero-cta{ margin-top:16px; height:48px; border-radius:16px; background:var(--ball); color:#1B2400; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; z-index:1; }
+  .tiles{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:6px; }
+  .tile{ background:var(--card); border:1px solid var(--ln); border-radius:22px; padding:16px; box-shadow:var(--shadow); cursor:pointer; display:flex; flex-direction:column; gap:2px; }
+  .tile:active,.list-row:active,.menu-row:active{ background:var(--card2); }
+  .tile b,.list-row b{ font-size:16px; font-weight:750; }
+  .tile span,.list-row span{ font-size:13px; color:var(--soft); }
+  .tile-ico{ width:40px; height:40px; border-radius:13px; background:var(--chip); display:flex; align-items:center; justify-content:center; font-size:20px; margin-bottom:10px; flex-shrink:0; }
+  .list-row{ background:var(--card); border:1px solid var(--ln); border-radius:20px; padding:14px 16px; display:flex; align-items:center; gap:14px; cursor:pointer; box-shadow:var(--shadow); }
+  .list-row .tile-ico{ margin-bottom:0; }
+  .list-row b,.list-row span{ display:block; }
+  .list-row i{ font-style:normal; font-size:24px; color:var(--soft); }
+  .profile-card{ display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid var(--ln); border-radius:24px; padding:18px; box-shadow:var(--shadow); }
+  .profile-card b{ display:block; font-size:20px; font-weight:800; }
+  .profile-card span{ font-size:13px; color:var(--soft); }
+  .avatar-big{ width:60px; height:60px; border-radius:50%; background:var(--ball); color:#1B2400; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:850; }
+  .top-btn{ width:40px; height:40px; border-radius:14px; background:var(--chip); color:var(--tx); font-size:22px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0; flex-shrink:0; }
+  .podium{ display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:10px 0 18px; }
+  .pod{ width:30%; max-width:110px; border-radius:18px 18px 8px 8px; display:flex; flex-direction:column; align-items:center; padding-top:12px; gap:4px; color:#fff; font-weight:800; }
+  .pod.gold{ background:#E3B019; } .pod.silver{ background:#A7B0AE; } .pod.bronze{ background:#C98350; }
+  @media (prefers-color-scheme:dark){ .pod.gold{ background:#E7B92B; } .pod.silver{ background:#B6C0BE; } .pod.bronze{ background:#D6905A; } }
+  .pod-av{ width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .pod small{ font-size:12px; font-weight:700; max-width:92%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pod em{ font-style:normal; font-size:28px; font-weight:850; }
+  .menu-row{ display:flex; align-items:center; gap:14px; padding:14px 16px; border-radius:16px; background:var(--bg); border:1px solid var(--ln); font-weight:700; font-size:15px; cursor:pointer; }
+  .menu-row.danger{ color:var(--coral); margin-top:8px; }
+  .menu-ico{ width:34px; height:34px; border-radius:11px; background:var(--chip); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+  .gtab-panel{ }
+  .split-grid>div+div{ margin-top:6px; }
+  @media (min-width:760px), (orientation:landscape) and (min-width:560px){
+    .gtab-panel{ display:block !important; margin-bottom:24px; }
+    .split-grid>div+div{ margin-top:0; }
+    .bottom-nav{ border-radius:0 0 20px 20px; }
+  }
 </style>
 </head>
 <body>
@@ -1677,87 +1737,122 @@
   }
 
   // ---------- Home ----------
+  function navBar(active){
+    const ico = {
+      start:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+      groups:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg>',
+      profile:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/></svg>'
+    };
+    const item = (k,label)=>`<div class="nav-item ${active===k?'on':''}" data-action="navTab" data-tab="${k}">${ico[k]}<span>${label}</span></div>`;
+    return `<nav class="bottom-nav">${item("start","Start")}${item("groups","Gruppen")}${item("profile","Profil")}</nav>`;
+  }
+  function tournCardHome(t){
+    const mem = myMembership(t);
+    const role = isOrganizer(t) ? "Turnierleiter" : (mem && mem.teamId ? "Spieler" : "Zuschauer");
+    const countLabel = (t.type==="liga" && t.ligaMode==="individual") ? `${t.players.length} Spieler:innen` : `${t.teams.length} Teams`;
+    const typeLabel = t.type==="ko" ? "K.-o.-System" : (t.ligaMode==="individual" ? "Liga · ohne feste Teams" : "Liga");
+    const winner = t.finished ? tournamentWinnerName(t) : null;
+    const status = t.finished ? "Beendet" : (t.started ? "Läuft" : "Wird gebildet");
+    return `
+    <div class="tourn-card" data-action="openDetail" data-code="${esc(t.code)}">
+      <div class="name">${esc(t.name)}</div>
+      <div class="meta">
+        <span class="pill">${esc(typeLabel)}</span>
+        <span class="pill muted">${esc(countLabel)}</span>
+        <span class="pill muted">${esc(status)}</span>
+        <span class="pill muted">${esc(role)}</span>
+        ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
+      </div>
+    </div>`;
+  }
+  function groupCardHome(g){
+    const role = isGroupLeader(g) ? "Gruppenleiter" : (myGroupMembership(g)?.promoted ? "Co-Leiter" : "Mitglied");
+    return `
+    <div class="tourn-card" data-action="openGroupDetail" data-code="${esc(g.code)}">
+      <div class="name">${esc(g.name)}</div>
+      <div class="meta">
+        <span class="pill">${g.members.length} Mitglieder</span>
+        <span class="pill muted">${g.tournamentCodes.length} Turniere</span>
+        <span class="pill muted">${esc(role)}</span>
+      </div>
+    </div>`;
+  }
+  function liveHeroCard(){
+    const live = (state.myTournaments||[]).filter(t=>t.started && !t.finished && !t.archive);
+    if(!live.length) return "";
+    const t = live[0];
+    const indiv = t.type==="liga" && t.ligaMode==="individual";
+    const all = indiv ? (t.ligaRounds||[]).reduce((acc,rd)=>acc.concat(rd.matches.map(m=>({m, round:rd.index}))),[])
+                      : (t.matches||[]).map(m=>({m, round:m.round||0}));
+    const playable = all.filter(x=>!x.m.bye && (x.m.pairA || (x.m.teamAId!=null && x.m.teamBId!=null)));
+    const done = playable.filter(x=>evaluateMatch(x.m, t.setTarget).completed).length;
+    const open = playable.find(x=>isMyMatch(t,x.m) && !evaluateMatch(x.m, t.setTarget).completed);
+    let mid = "";
+    if(open){
+      const sc = (open.m.sets && open.m.sets[0]) ? open.m.sets[0] : {a:0,b:0};
+      mid = `<div class="hero-vs"><div><b>${sc.a}</b><span>${esc(sideLabel(t,open.m,"A"))}</span></div><div style="text-align:right;"><b>${sc.b}</b><span>${esc(sideLabel(t,open.m,"B"))}</span></div></div>`;
+    } else {
+      mid = `<div class="hero-title">${esc(t.name)}</div><div class="hero-sub">${done} von ${playable.length} Spielen beendet</div>`;
+    }
+    const roundTxt = open ? "Runde " + (open.round+1) : esc(t.name);
+    return `
+    <div class="hero-card">
+      <span class="live-badge"><i></i>LIVE · ${roundTxt}</span>
+      ${mid}
+      <div class="hero-cta" data-action="openDetail" data-code="${esc(t.code)}">${open ? "Zu meinem Spiel" : "Zum Turnier"} →</div>
+    </div>`;
+  }
   function viewHome(){
     const list = state.myTournaments || [];
     const groups = state.myGroups || [];
     const notice = state.homeNotice;
     state.homeNotice = null;
-    const items = list.map(t=>{
-      const mem = myMembership(t);
-      const role = isOrganizer(t) ? "Turnierleiter" : (mem && mem.teamId ? "Spieler" : "Zuschauer");
-      const countLabel = (t.type==="liga" && t.ligaMode==="individual") ? `${t.players.length} Spieler:innen` : `${t.teams.length} Teams`;
-      const typeLabel = t.type==="ko" ? "K.-o.-System" : (t.ligaMode==="individual" ? "Liga · ohne feste Teams" : "Liga");
-      const winner = t.finished ? tournamentWinnerName(t) : null;
-      return `
-      <div class="tourn-card" data-action="openDetail" data-code="${esc(t.code)}">
-        <button class="icon-btn delete-icon" data-action="deleteTournament" data-code="${esc(t.code)}" onclick="event.stopPropagation()">🗑</button>
-        <div class="name">${esc(t.name)}</div>
-        <div class="meta">
-          <span class="pill">${esc(typeLabel)}</span>
-          <span class="pill muted">${esc(countLabel)}</span>
-          <span class="pill muted">${esc(role)}</span>
-          ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
-        </div>
-      </div>`;
-    }).join("");
-
-    const groupItems = groups.map(g=>{
-      const role = isGroupLeader(g) ? "Gruppenleiter" : (myGroupMembership(g)?.promoted ? "Co-Leiter" : "Mitglied");
-      return `
-      <div class="tourn-card" data-action="openGroupDetail" data-code="${esc(g.code)}">
-        <div class="name">👥 ${esc(g.name)}</div>
-        <div class="meta">
-          <span class="pill">${g.members.length} Mitglieder</span>
-          <span class="pill muted">${g.tournamentCodes.length} Turniere</span>
-          <span class="pill muted">${esc(role)}</span>
-        </div>
-      </div>`;
-    }).join("");
-
-    return `
-    <div class="topbar" style="position:static;">
-      <div class="brand" style="padding-bottom:0;">
-        <div class="ball-dot"></div>
-        <div class="lockup">PADEL<span>MANAGER</span></div>
-      </div>
-      <div data-action="openEditName" style="cursor:pointer; font-size:12.5px; color:var(--text-soft); padding:0 4px 10px 4px; display:flex; align-items:center; gap:6px;">
-        👤 ${esc(state.identity.name)} <span style="text-decoration:underline; text-underline-offset:2px;">ändern</span>
-        <span data-action="openLink" style="margin-left:10px; text-decoration:underline; text-underline-offset:2px;" onclick="event.stopPropagation()">🔗 Geräte verknüpfen</span>
-      </div>
-    </div>
-    <div class="screen" style="padding-top:6px;">
-      <div class="hero-line"></div>
+    const tab = state.homeTab || "start";
+    const name = state.identity.name || "";
+    const initial = esc((name.charAt(0)||"?").toUpperCase());
+    const banners = `
       ${notice ? `<div class="banner-error" style="margin-bottom:16px;">${esc(notice)}</div>` : ""}
-      ${!window.__PADEL_SYNCED__ ? `<div class="banner-info" style="margin-bottom:16px;">Hinweis: Cloud-Speicher ist noch nicht eingerichtet — Turniere sind aktuell nur auf diesem Gerät sichtbar, Einladungen per Code funktionieren nicht geräteübergreifend. Trage deine Firebase-Konfiguration in firebase-config.js ein, damit alle jederzeit beitreten können.</div>` : ""}
-
+      ${!window.__PADEL_SYNCED__ ? `<div class="banner-info" style="margin-bottom:16px;">Hinweis: Cloud-Speicher ist noch nicht eingerichtet — Turniere sind aktuell nur auf diesem Gerät sichtbar, Einladungen per Code funktionieren nicht geräteübergreifend. Trage deine Firebase-Konfiguration in firebase-config.js ein, damit alle jederzeit beitreten können.</div>` : ""}`;
+    const tile = (icon,title,sub,action)=>`<div class="tile" data-action="${action}"><div class="tile-ico">${icon}</div><b>${title}</b><span>${sub}</span></div>`;
+    let body = "";
+    if(tab==="start"){
+      body = `
+      <div class="home-head">
+        <div><div class="greet">Moin ${esc(name)} 👋</div><div class="big-title">Spielzeit</div></div>
+        <div class="avatar-btn" data-action="navTab" data-tab="profile">${initial}</div>
+      </div>
+      ${banners}
       <div class="split-grid">
         <div>
+          ${liveHeroCard()}
+          <div class="tiles">${tile("🏆","Neues Turnier","Liga oder K.-o.","goCreate")}${tile("🔗","Beitreten","Turnier-Code oder QR","goJoin")}</div>
           <div class="section-title">Meine Gruppen</div>
-          ${ groups.length ? `<div class="stack">${groupItems}</div>` : `
-            <div class="empty">
-              <span class="ball-icon">👥</span>
-              Noch in keiner Gruppe. Feste Spielrunden legen hier gemeinsam Turniere an.
-            </div>` }
-          <div class="stack" style="margin-top:14px; margin-bottom:28px;">
-            <button class="btn btn-primary" data-action="goCreateGroup">+ Neue Gruppe erstellen</button>
-            <button class="btn btn-secondary" data-action="goJoinGroup">Gruppe per Code beitreten</button>
-          </div>
+          ${ groups.length ? `<div class="stack">${groups.map(groupCardHome).join("")}</div>` : `<div class="empty"><span class="ball-icon">👥</span>Noch in keiner Gruppe. Unter „Gruppen“ kannst du eine erstellen oder beitreten.</div>` }
         </div>
-
         <div>
           <div class="section-title">Meine Turniere</div>
-          ${ list.length ? `<div class="stack">${items}</div>` : `
-            <div class="empty">
-              <span class="ball-icon">🎾</span>
-              Noch keine Turniere. Leg los oder tritt einem bei.
-            </div>` }
-          <div class="stack" style="margin-top:22px;">
-            <button class="btn btn-primary" data-action="goCreate">+ Neues Turnier erstellen</button>
-            <button class="btn btn-secondary" data-action="goJoin">Turnier per Code beitreten</button>
-          </div>
+          ${ list.length ? `<div class="stack">${list.map(tournCardHome).join("")}</div>` : `<div class="empty"><span class="ball-icon">🎾</span>Noch keine Turniere. Leg los oder tritt einem bei.</div>` }
         </div>
-      </div>
-    </div>`;
+      </div>`;
+    } else if(tab==="groups"){
+      body = `
+      <div class="home-head"><div><div class="greet">Deine Spielrunden</div><div class="big-title">Gruppen</div></div></div>
+      ${banners}
+      <div class="tiles">${tile("➕","Neue Gruppe","Feste Spielrunde anlegen","goCreateGroup")}${tile("🔗","Beitreten","Gruppen-Code eingeben","goJoinGroup")}</div>
+      <div class="section-title">Meine Gruppen</div>
+      ${ groups.length ? `<div class="stack">${groups.map(groupCardHome).join("")}</div>` : `<div class="empty"><span class="ball-icon">👥</span>Noch in keiner Gruppe. Feste Spielrunden legen hier gemeinsam Turniere an.</div>` }`;
+    } else {
+      const row = (icon,title,sub,action)=>`<div class="list-row" data-action="${action}"><div class="tile-ico">${icon}</div><div style="flex:1;"><b>${title}</b><span>${sub}</span></div><i>›</i></div>`;
+      body = `
+      <div class="home-head"><div><div class="greet">Dein Konto</div><div class="big-title">Profil</div></div></div>
+      ${banners}
+      <div class="profile-card"><div class="avatar-big">${initial}</div><div><b>${esc(name)}</b><span>${window.__PADEL_SYNCED__ ? "Cloud-Speicher aktiv" : "Nur auf diesem Gerät gespeichert"}</span></div></div>
+      <div class="stack" style="margin-top:16px;">
+        ${row("✏️","Namen ändern","So sehen dich die anderen","openEditName")}
+        ${row("🔗","Geräte verknüpfen","Gleiches Profil auf Handy und PC","openLink")}
+      </div>`;
+    }
+    return `<div class="screen with-nav">${body}</div>${navBar(tab)}`;
   }
 
   // ---------- Create: step 1 (name + type) ----------
@@ -2042,8 +2137,8 @@
     </div>`;
   }
 
-  function groupPointsTable(g){
-    const rows = g.members.map(mem=>{
+  function groupRows(g){
+    return g.members.map(mem=>{
       const tb = (k)=> (g[k] && g[k][mem.userId]) || 0;
       const points = tb("pointsTable"), played = tb("tournamentsPlayedTable");
       const gold = tb("tournamentWinsTable"), silver = tb("silverTable"), bronze = tb("bronzeTable");
@@ -2056,6 +2151,15 @@
       b.gold-a.gold || b.silver-a.silver || b.bronze-a.bronze ||
       b.ratio-a.ratio || b.mRatio-a.mRatio || b.points-a.points || b.played-a.played ||
       a.mem.name.localeCompare(b.mem.name));
+  }
+  function groupPodium(g){
+    const rows = groupRows(g);
+    if(rows.length<2 || (rows[0].gold+rows[0].silver+rows[0].bronze)===0) return "";
+    const slot = (r, place, h, cls)=> r ? `<div class="pod ${cls}" style="height:${h}px;"><span class="pod-av">${esc((r.mem.name||"?").charAt(0).toUpperCase())}</span><small>${esc(r.mem.name)}</small><em>${place}</em></div>` : "";
+    return `<div class="podium">${slot(rows[1],2,130,"silver")}${slot(rows[0],1,170,"gold")}${slot(rows[2],3,105,"bronze")}</div>`;
+  }
+  function groupPointsTable(g){
+    const rows = groupRows(g);
     return `
     <div style="overflow-x:auto;">
     <table class="standings">
@@ -2085,6 +2189,7 @@
     const admin = isGroupAdmin(g);
     const mem = myGroupMembership(g);
     const roleLabel = isGroupLeader(g) ? "Gruppenleiter" : (mem && mem.promoted ? "Co-Leiter" : "Mitglied");
+    const gtab = state.groupTab || "rank";
 
     const gTournaments = state.currentGroupTournaments || [];
     const tournCards = gTournaments.length ? `<div class="stack">${gTournaments.map(t=>{
@@ -2093,7 +2198,7 @@
       const statusLabel = t.finished ? "Beendet" : (t.started ? "Läuft" : "Wird gebildet");
       const winner = t.finished ? tournamentWinnerName(t) : null;
       return `
-      <div class="tourn-card" data-action="${t.archive?'openArchive':'openDetail'}" data-code="${esc(t.code)}" style="border-left-color:var(--pcourt);">
+      <div class="tourn-card" data-action="${t.archive?'openArchive':'openDetail'}" data-code="${esc(t.code)}">
         <div class="name">${esc(t.name)}</div>
         <div class="meta">
           <span class="pill">${esc(t.archive ? "Archiv" + (t.date ? " · " + fmtDate(t.date) : "") : typeLabel)}</span>
@@ -2102,46 +2207,65 @@
           ${t.archive ? "" : `<span class="pill muted">${esc(statusLabel)}</span>`}
           ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
         </div>
-        ${admin ? `<button class="btn btn-ghost btn-sm" style="margin-top:10px;" data-action="toggleRanking" data-code="${esc(t.code)}" onclick="event.stopPropagation()">${t.countsForRanking!==false ? "🏅 Zählt zur Wertung – ausklammern" : "🚫 Zählt nicht – in Wertung aufnehmen"}</button>` : ""}
       </div>`;
     }).join("")}</div>` : `<div class="empty">Noch keine Turniere in dieser Gruppe.</div>`;
+
+    const sortedMembers = g.members.slice().sort((x,y)=>String(x.name).localeCompare(String(y.name),"de"));
+    const memberRows = sortedMembers.map(m=>{
+      const role = g.leaderId===m.userId ? "Gruppenleiter" : (m.promoted ? "Co-Leiter" : (m.placeholder ? "ohne App" : "Mitglied"));
+      return `<div class="team-row"><div class="team-avatar">${esc((m.name||"?").charAt(0).toUpperCase())}</div><div class="t-info"><div class="t-name">${esc(m.name)}</div></div><span class="pill muted">${esc(role)}</span></div>`;
+    }).join("");
+
+    const panel = (key, html)=>`<div class="gtab-panel" data-gtab="${key}" style="${gtab===key?'':'display:none;'}">${html}</div>`;
 
     return `
     <div class="topbar">
       <div class="back-btn" data-action="goHome">←</div>
-      <div>
-        <h1${admin ? ' data-action="openEditGroupName" style="cursor:pointer;"' : ''}>👥 ${esc(g.name)}${admin ? ' <span style="font-size:13px; color:var(--text-soft); text-decoration:underline; text-underline-offset:2px;">ändern</span>' : ''}</h1>
-        <div class="sub"><span data-action="openGroupMembers" style="cursor:pointer;">${esc(roleLabel)} · <span class="live-dot"></span> ${g.members.length} Mitglieder</span></div>
+      <div style="flex:1; min-width:0;">
+        <h1>${esc(g.name)}</h1>
+        <div class="sub">${esc(roleLabel)} · ${g.members.length} Mitglieder</div>
       </div>
-      <button class="icon-btn" style="font-size:22px;" data-action="openGroupInvite" title="Einladen">＋👤</button>
+      <button class="icon-btn top-btn" data-action="openGroupInvite" title="Einladen">＋</button>
+      <button class="icon-btn top-btn" data-action="openGroupMenu" title="Mehr">⋯</button>
     </div>
-    <div class="screen" style="padding-top:6px;">
+    <div class="screen with-nav" style="padding-top:6px;">
+      ${(canClaimPlaceholder(g) && g.members.some(m=>m.placeholder)) ? `
+      <div class="banner-info" style="margin-bottom:14px;">
+        Bist du schon als Mitglied ohne App in dieser Gruppe eingetragen? Dann wähle dich aus, damit deine Turniere, Siege und Platzierungen dir zugeordnet werden.
+        <div class="row" style="margin-top:10px; gap:8px;">
+          <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="openClaimPick">Wer bin ich?</button>
+          <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="dismissClaim">Ich war nicht dabei</button>
+        </div>
+      </div>` : ""}
+      <div class="tabs wide-hidden">
+        <div class="tab ${gtab==='rank'?'active':''}" data-action="switchGroupTab" data-tab="rank">Rangliste</div>
+        <div class="tab ${gtab==='tourn'?'active':''}" data-action="switchGroupTab" data-tab="tourn">Turniere</div>
+        <div class="tab ${gtab==='members'?'active':''}" data-action="switchGroupTab" data-tab="members">Mitglieder</div>
+      </div>
       <div class="split-grid uneven">
         <div>
-          ${(canClaimPlaceholder(g) && g.members.some(m=>m.placeholder)) ? `
-          <div class="banner-info" style="margin-bottom:14px;">
-            Bist du schon als Mitglied ohne App in dieser Gruppe eingetragen? Dann wähle dich aus, damit deine Turniere, Siege und Platzierungen dir zugeordnet werden.
-            <div class="row" style="margin-top:10px; gap:8px;">
-              <button class="btn btn-secondary btn-sm" style="flex:1;" data-action="openClaimPick">Wer bin ich?</button>
-              <button class="btn btn-ghost btn-sm" style="flex:1;" data-action="dismissClaim">Ich war nicht dabei</button>
-            </div>
-          </div>` : ""}
-          <div class="section-title">Gesamttabelle</div>
-          <div class="banner-info" style="margin-bottom:14px;">Punkte aus allen beendeten Turnieren dieser Gruppe. Die genaue Gewichtung feilen wir später noch aus.</div>
-          ${groupPointsTable(g)}
-          ${admin ? `<button class="btn btn-ghost btn-sm" style="margin-top:10px;" data-action="recalcGroupStats">🔄 Tabelle neu berechnen</button>` : ""}
+          ${panel("rank", `
+            <div class="wide-panel-title section-title">Rangliste</div>
+            ${groupPodium(g)}
+            ${groupPointsTable(g)}
+            <div class="sub" style="margin-top:10px; font-size:12px; color:var(--text-soft);">Punkte aus allen beendeten Turnieren, die zur Wertung zählen. Gerät drehen für mehr Spalten.</div>`)}
+          ${panel("members", `
+            <div class="wide-panel-title section-title">Mitglieder</div>
+            <div class="stack">${memberRows}</div>
+            <div class="stack" style="margin-top:14px;">
+              <button class="btn btn-primary" data-action="openGroupInvite">＋ Mitglieder einladen</button>
+              ${admin ? `<button class="btn btn-secondary" data-action="openGroupMembers">Mitglieder verwalten</button>` : ""}
+            </div>`)}
         </div>
-
         <div>
-          <div class="section-title">Turniere in dieser Gruppe</div>
-          ${tournCards}
-          ${admin ? `<button class="btn btn-primary" style="margin-top:14px;" data-action="goCreateInGroup">+ Neues Turnier in dieser Gruppe</button>
-          <button class="btn btn-secondary" style="margin-top:10px;" data-action="openArchiveImport">📥 Archiv-Turniere importieren</button>` : `<div class="banner-info" style="margin-top:14px;">Nur der Gruppenleiter kann neue Turniere anlegen.</div>`}
+          ${panel("tourn", `
+            <div class="wide-panel-title section-title">Turniere</div>
+            ${tournCards}
+            ${admin ? `<button class="btn btn-primary" style="margin-top:14px;" data-action="goCreateInGroup">+ Neues Turnier in dieser Gruppe</button>` : `<div class="banner-info" style="margin-top:14px;">Nur Gruppenleiter und Co-Leiter können neue Turniere anlegen.</div>`}`)}
         </div>
       </div>
-
-      <button class="btn btn-danger" style="margin-top:26px;" data-action="deleteGroup">${isGroupLeader(g) ? "🗑 Gruppe löschen" : "Gruppe verlassen"}</button>
-    </div>`;
+    </div>
+    ${navBar("groups")}`;
   }
 
   // ---------- Detail ----------
@@ -2490,11 +2614,12 @@
     return `
     <div class="topbar">
       <div class="back-btn"${backAttr}>←</div>
-      <div>
-        <h1${org ? ' data-action="openEditTournamentName" style="cursor:pointer;"' : ''}>${esc(t.name)}${org ? ' <span style="font-size:13px; color:var(--text-soft); text-decoration:underline; text-underline-offset:2px;">ändern</span>' : ''}</h1>
-        <div class="sub"><span data-action="openMembers" style="cursor:pointer;">${esc(subtitleEntity)} · <span class="live-dot"></span> live</span>${t.finished ? ' · <span style="color:var(--coral);">beendet</span>' : ''}${(t.groupCode && (org || state.detailGroupAdmin)) ? ` · <span data-action="toggleRanking" data-code="${esc(t.code)}" style="cursor:pointer; text-decoration:underline; text-underline-offset:2px;">${t.countsForRanking!==false ? "🏅 zählt zur Wertung" : "🚫 zählt nicht zur Wertung"}</span>` : ""}</div>
+      <div style="flex:1; min-width:0;">
+        <h1>${esc(t.name)}</h1>
+        <div class="sub">${esc(subtitleEntity)} · <span class="live-dot"></span> ${t.finished ? 'beendet' : (t.started ? 'live' : 'wird gebildet')}${(t.groupCode && t.countsForRanking===false) ? ' · 🚫 zählt nicht zur Wertung' : ''}</div>
       </div>
-      <button class="icon-btn" style="font-size:22px;" data-action="openInvite" title="Einladen">＋👤</button>
+      <button class="icon-btn top-btn" data-action="openInvite" title="Einladen">＋</button>
+      <button class="icon-btn top-btn" data-action="openTournMenu" title="Mehr">⋯</button>
     </div>
     <div class="screen" style="padding-top:6px;">
       ${t.finished ? `<div class="champion-banner">🏁 Turnier beendet — Punkte wurden der Gruppe gutgeschrieben</div>` : ""}
@@ -2506,12 +2631,13 @@
       </div>` : ""}
       ${body}
       ${(t.groupCode && t.started && !t.finished && org) ? `<button class="btn btn-secondary" style="margin-top:18px;" data-action="finishTournament">🏁 Turnier beenden</button>` : ""}
-      <button class="btn btn-danger" style="margin-top:14px;" data-action="deleteTournament" data-code="${esc(t.code)}">${org ? "🗑 Turnier löschen" : "Turnier aus meiner Liste entfernen"}</button>
     </div>`;
   }
 
   // ---------- Modals ----------
   function renderModal(){
+    if(state.modal==="groupMenu") return modalGroupMenu();
+    if(state.modal==="tournMenu") return modalTournMenu();
     if(state.modal==="invite") return modalInvite();
     if(state.modal==="score") return modalScore();
     if(state.modal==="jointeam") return modalJoinTeam();
@@ -2533,6 +2659,52 @@
     if(state.modal==="archive") return modalArchive();
     if(state.modal==="editTeamName") return modalEditTeamName();
     return "";
+  }
+
+  function menuRow(icon,label,action,extra,danger){
+    return `<div class="menu-row${danger?' danger':''}" data-action="menuDo" data-do="${action}"${extra||""}><span class="menu-ico">${icon}</span><span>${label}</span></div>`;
+  }
+  function modalGroupMenu(){
+    const g = state.currentGroup; const admin = isGroupAdmin(g);
+    return `
+    <div class="modal-overlay" data-action="closeModalBg">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <h2>${esc(g.name)}</h2>
+        <div class="modal-sub">Gruppe verwalten</div>
+        <div class="stack" style="gap:8px;">
+          ${menuRow("＋","Mitglieder einladen","openGroupInvite")}
+          ${menuRow("👥","Mitglieder ansehen & verwalten","openGroupMembers")}
+          ${admin ? menuRow("✏️","Gruppennamen ändern","openEditGroupName") : ""}
+          ${admin ? menuRow("📥","Archiv-Turniere importieren","openArchiveImport") : ""}
+          ${admin ? menuRow("🔄","Tabelle neu berechnen","recalcGroupStats") : ""}
+          ${menuRow("🗑", isGroupLeader(g) ? "Gruppe löschen" : "Gruppe verlassen","deleteGroup","",true)}
+          <button class="btn btn-ghost" data-action="closeModal" style="margin-top:6px;">Schließen</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  function modalTournMenu(){
+    const t = state.current; const org = isOrganizer(t);
+    const gAdmin = t.groupCode && (org || state.detailGroupAdmin);
+    const code = ` data-code="${esc(t.code)}"`;
+    return `
+    <div class="modal-overlay" data-action="closeModalBg">
+      <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-handle"></div>
+        <h2>${esc(t.name)}</h2>
+        <div class="modal-sub">Turnier verwalten</div>
+        <div class="stack" style="gap:8px;">
+          ${menuRow("＋","Mitspieler einladen (Code & QR)","openInvite")}
+          ${menuRow("👥","Spieler & Teams ansehen","openMembers")}
+          ${org ? menuRow("✏️","Turniernamen ändern","openEditTournamentName") : ""}
+          ${gAdmin ? menuRow("🏅", t.countsForRanking!==false ? "Aus Gesamtwertung ausklammern" : "In Gesamtwertung aufnehmen","toggleRanking",code) : ""}
+          ${(t.groupCode && t.started && !t.finished && org) ? menuRow("🏁","Turnier beenden","finishTournament") : ""}
+          ${menuRow("🗑", org ? "Turnier löschen" : "Aus meiner Liste entfernen","deleteTournament",code,true)}
+          <button class="btn btn-ghost" data-action="closeModal" style="margin-top:6px;">Schließen</button>
+        </div>
+      </div>
+    </div>`;
   }
 
   function fmtDate(iso){
@@ -3721,6 +3893,11 @@
       return render();
     }
 
+    if(action==="navTab"){ state.homeTab = el.dataset.tab; if(state.view!=="home") return goHome(); return render(); }
+    if(action==="switchGroupTab"){ state.groupTab = el.dataset.tab; return render(); }
+    if(action==="openGroupMenu"){ state.modal="groupMenu"; state.modalData={}; return render(); }
+    if(action==="openTournMenu"){ state.modal="tournMenu"; state.modalData={}; return render(); }
+    if(action==="menuDo"){ state.modal=null; state.modalData={}; return handleAction(el.dataset.do, el); }
     if(action==="switchTab"){ state.tab = el.dataset.tab; return render(); }
     if(action==="setMatchFilter"){ state.matchFilter = el.dataset.filter; return render(); }
     if(action==="openTeamMatches"){
