@@ -1372,6 +1372,8 @@
     let t = await loadTournament(code);
     if(!t){ return goHome(); }
     t = await syncGroupRosterIfNeeded(t);
+    state.detailGroupAdmin = false;
+    if(t.groupCode){ const dg = await loadGroup(t.groupCode); state.detailGroupAdmin = !!(dg && isGroupAdmin(dg)); }
     state.current = t; state.currentCode = code; state.view = "detail"; state.tab = "table"; state.modal=null;
     sSet("last-view", { type:"tournament", code, ts: Date.now() }, false);
     state.teamPickSelection = [];
@@ -1997,6 +1999,7 @@
           ${t.archive ? "" : `<span class="pill muted">${esc(statusLabel)}</span>`}
           ${winner ? `<span class="pill">🏆 ${esc(winner)}</span>` : ""}
         </div>
+        ${admin ? `<button class="btn btn-ghost btn-sm" style="margin-top:10px;" data-action="toggleRanking" data-code="${esc(t.code)}" onclick="event.stopPropagation()">${t.countsForRanking!==false ? "🏅 Zählt zur Wertung – ausklammern" : "🚫 Zählt nicht – in Wertung aufnehmen"}</button>` : ""}
       </div>`;
     }).join("")}</div>` : `<div class="empty">Noch keine Turniere in dieser Gruppe.</div>`;
 
@@ -2386,7 +2389,7 @@
       <div class="back-btn"${backAttr}>←</div>
       <div>
         <h1${org ? ' data-action="openEditTournamentName" style="cursor:pointer;"' : ''}>${esc(t.name)}${org ? ' <span style="font-size:13px; color:var(--text-soft); text-decoration:underline; text-underline-offset:2px;">ändern</span>' : ''}</h1>
-        <div class="sub"><span data-action="openMembers" style="cursor:pointer;">${esc(subtitleEntity)} · <span class="live-dot"></span> live</span>${t.finished ? ' · <span style="color:var(--coral);">beendet</span>' : ''}${(t.groupCode && org) ? ` · <span data-action="toggleRanking" data-code="${esc(t.code)}" style="cursor:pointer; text-decoration:underline; text-underline-offset:2px;">${t.countsForRanking!==false ? "🏅 zählt zur Wertung" : "🚫 zählt nicht zur Wertung"}</span>` : ""}</div>
+        <div class="sub"><span data-action="openMembers" style="cursor:pointer;">${esc(subtitleEntity)} · <span class="live-dot"></span> live</span>${t.finished ? ' · <span style="color:var(--coral);">beendet</span>' : ''}${(t.groupCode && (org || state.detailGroupAdmin)) ? ` · <span data-action="toggleRanking" data-code="${esc(t.code)}" style="cursor:pointer; text-decoration:underline; text-underline-offset:2px;">${t.countsForRanking!==false ? "🏅 zählt zur Wertung" : "🚫 zählt nicht zur Wertung"}</span>` : ""}</div>
       </div>
       <button class="icon-btn" style="font-size:22px;" data-action="openInvite" title="Einladen">＋👤</button>
     </div>
